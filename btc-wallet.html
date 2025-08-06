@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberWallet | BTC Address Generator</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+/* ====== THEME COLORS ====== */
+:root {
+    --neon-blue: #05d9e8;
+    --neon-pink: #ff2a6d;
+    --cyber-purple: #d300c5;
+    --dark-bg: #0d0221;
+    --text-glow: 0 0 10px currentColor;
+}
+
+/* ====== BASE STYLES ====== */
+body {
+    background-color: var(--dark-bg);
+    color: white;
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    background-image: radial-gradient(circle at 20% 30%, rgba(255,42,109,0.15) 0%, transparent 25%),
+                      radial-gradient(circle at 80% 70%, rgba(5,217,232,0.15) 0%, transparent 25%);
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 2rem;
+}
+
+/* ====== HEADER ====== */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(5,217,232,0.3);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+}
+.logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--neon-blue);
+    text-shadow: var(--text-glow);
+}
+.logo span {
+    color: var(--neon-pink);
+}
+.tagline {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+/* ====== PANEL ====== */
+.panel {
+    background-color: rgba(5,1,13,0.8);
+    border: 1px solid rgba(5,217,232,0.2);
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 0 20px rgba(5,217,232,0.1);
+    position: relative;
+}
+.panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--cyber-purple));
+}
+h1,h2 {
+    color: var(--neon-blue);
+}
+.warning {
+    background-color: rgba(248,150,30,0.1);
+    border-left: 3px solid #f8961e;
+    padding: 1rem;
+    margin: 1.5rem 0;
+    color: #ffb347;
+}
+.warning h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ====== BUTTON ====== */
+.btn {
+    background: linear-gradient(45deg, var(--neon-pink), var(--cyber-purple));
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px rgba(255,42,109,0.5);
+    position: relative;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(255,42,109,0.8);
+}
+
+/* ====== PROGRESS BAR ====== */
+.progress-container {
+    display: none;
+    margin: 1.5rem 0;
+}
+.progress-bar {
+    height: 8px;
+    background-color: rgba(5,217,232,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-pink), var(--cyber-purple));
+    width: 0%;
+}
+.progress-text {
+    color: var(--neon-blue);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 0.5rem;
+}
+
+/* ====== WALLETS ====== */
+.wallet-container {
+    margin-top: 2rem;
+}
+.wallet-item {
+    background-color: rgba(13,2,33,0.7);
+    border: 1px solid rgba(5,217,232,0.3);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+.wallet-number {
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    background: var(--neon-pink);
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold;
+}
+.address-box {
+    margin-bottom: 1rem;
+}
+.address-value {
+    font-family: monospace;
+    word-break: break-all;
+    background-color: rgba(0,0,0,0.3);
+    padding: 1rem;
+    border-radius: 4px;
+    border-left: 3px solid var(--neon-pink);
+}
+.qr-code {
+    margin: 1rem auto;
+    background: white;
+    padding: 0.5rem;
+    border-radius: 4px;
+    max-width: 200px;
+}
+.copy-btn {
+    background: rgba(5,217,232,0.2);
+    color: var(--neon-blue);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.copy-btn:hover {
+    background: rgba(5,217,232,0.4);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<header>
+    <div>
+        <div class="logo">CYBER<span>WALLET</span></div>
+        <div class="tagline">Offline Bitcoin Address Generator</div>
+    </div>
+</header>
+
+<main>
+<div class="panel">
+    <h1>BTC Wallet Generator</h1>
+    <p>Generate secure Bitcoin wallets in your browser. Your keys never leave your device.</p>
+
+    <div class="warning">
+        <h3><i class="fas fa-exclamation-triangle"></i> Security Warning</h3>
+        <p>Keep your private keys safe! Anyone with them can take your funds.</p>
+    </div>
+
+    <label for="walletCount"><i class="fas fa-wallet"></i> Number of Wallets:</label>
+    <select id="walletCount">
+        <option value="1">1 Wallet</option>
+        <option value="5">5 Wallets</option>
+        <option value="10">10 Wallets</option>
+        <option value="20">20 Wallets</option>
+    </select>
+
+    <button id="generateBtn" class="btn"><i class="fas fa-bolt"></i> Generate</button>
+
+    <div id="progressContainer" class="progress-container">
+        <div class="progress-bar"><div id="progressBar" class="progress"></div></div>
+        <div id="progressText" class="progress-text"></div>
+    </div>
+
+    <!-- NEW: Download Button -->
+    <button id="downloadBtn" class="btn" style="display:none;margin-top:1rem;"><i class="fas fa-download"></i> Download All Wallets</button>
+
+    <div id="resultBox" style="display:none;">
+        <h2>Your Wallets</h2>
+        <div id="walletContainer" class="wallet-container"></div>
+    </div>
+</div>
+</main>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/elliptic/6.5.4/elliptic.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.9.0/sha256.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bs58/4.0.1/index.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ripemd160/2.0.2/ripemd160.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const generateBtn = document.getElementById('generateBtn');
+const downloadBtn = document.getElementById('downloadBtn'); // NEW
+const resultBox = document.getElementById('resultBox');
+const walletContainer = document.getElementById('walletContainer');
+const progressContainer = document.getElementById('progressContainer');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const walletCount = document.getElementById('walletCount');
+const ec = new elliptic.ec('secp256k1');
+let walletsData = []; // NEW
+
+generateBtn.addEventListener('click', async () => {
+    generateBtn.disabled = true;
+    downloadBtn.style.display = 'none';
+    progressContainer.style.display = 'block';
+    resultBox.style.display = 'none';
+    walletContainer.innerHTML = '';
+    walletsData = []; // reset
+    const count = parseInt(walletCount.value);
+
+    for (let i = 0; i < count; i++) {
+        updateProgress((i / count) * 100, `Generating wallet ${i+1} of ${count}...`);
+        const { btcAddress, wifPrivateKey } = await generateBitcoinAddress();
+        walletsData.push({ btcAddress, wifPrivateKey }); // store for download
+        addWalletToUI(i+1, btcAddress, wifPrivateKey);
+        await new Promise(r => setTimeout(r, 50));
+    }
+
+    updateProgress(100, "Done!");
+    progressContainer.style.display = 'none';
+    resultBox.style.display = 'block';
+    downloadBtn.style.display = 'inline-block';
+    generateBtn.disabled = false;
+});
+
+function updateProgress(percent, message) {
+    progressBar.style.width = `${percent}%`;
+    progressText.textContent = message;
+}
+
+async function generateBitcoinAddress() {
+    const privateKeyHex = await generateSecurePrivateKey();
+    const keyPair = ec.keyFromPrivate(privateKeyHex, 'hex');
+    const publicKey = keyPair.getPublic().encode('hex', true);
+    const btcAddress = await getBitcoinAddress(publicKey);
+    const wifPrivateKey = getWIF(privateKeyHex);
+    return { btcAddress, wifPrivateKey };
+}
+
+async function generateSecurePrivateKey() {
+    const buffer = new Uint8Array(32);
+    window.crypto.getRandomValues(buffer);
+    return Array.from(buffer).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function getBitcoinAddress(publicKeyHex) {
+    const sha256Hash = sha256.array(publicKeyHex);
+    const ripemd160Hash = new RIPEMD160().update(sha256Hash).digest();
+    const versionedPayload = new Uint8Array(ripemd160Hash.length + 1);
+    versionedPayload[0] = 0x00;
+    versionedPayload.set(ripemd160Hash, 1);
+    const checksum = getChecksum(versionedPayload);
+    const addressBytes = new Uint8Array(versionedPayload.length + 4);
+    addressBytes.set(versionedPayload);
+    addressBytes.set(checksum, versionedPayload.length);
+    return bs58.encode(addressBytes);
+}
+
+function getChecksum(payload) {
+    const firstHash = sha256.array(payload);
+    const secondHash = sha256.array(firstHash);
+    return new Uint8Array(secondHash.slice(0, 4));
+}
+
+function getWIF(privateKeyHex) {
+    const versionedKey = new Uint8Array(privateKeyHex.length / 2 + 1);
+    versionedKey[0] = 0x80;
+    for (let i = 0; i < privateKeyHex.length; i += 2) {
+        versionedKey[1 + i/2] = parseInt(privateKeyHex.substr(i, 2), 16);
+    }
+    const compressedKey = new Uint8Array(versionedKey.length + 1);
+    compressedKey.set(versionedKey);
+    compressedKey[compressedKey.length - 1] = 0x01;
+    const checksum = getChecksum(compressedKey);
+    const finalKey = new Uint8Array(compressedKey.length + 4);
+    finalKey.set(compressedKey);
+    finalKey.set(checksum, compressedKey.length);
+    return bs58.encode(finalKey);
+}
+
+function addWalletToUI(walletNumber, btcAddress, wifPrivateKey) {
+    const walletItem = document.createElement("div");
+    walletItem.className = "wallet-item";
+
+    const badge = document.createElement("div");
+    badge.className = "wallet-number";
+    badge.textContent = walletNumber;
+    walletItem.appendChild(badge);
+
+    const addrBox = document.createElement("div");
+    addrBox.className = "address-box";
+    addrBox.innerHTML = `
+        <h3><i class="fas fa-key"></i> Public Address</h3>
+        <div class="address-value">${btcAddress}</div>
+        <div class="qr-code" id="qr-address-${walletNumber}"></div>
+        <button class="copy-btn" onclick="copyToClipboard('${btcAddress}')">Copy</button>
+    `;
+    walletItem.appendChild(addrBox);
+
+    const privBox = document.createElement("div");
+    privBox.className = "address-box";
+    privBox.innerHTML = `
+        <h3><i class="fas fa-lock"></i> Private Key (WIF)</h3>
+        <div class="address-value">${wifPrivateKey}</div>
+        <div class="qr-code" id="qr-private-${walletNumber}"></div>
+        <button class="copy-btn" onclick="copyToClipboard('${wifPrivateKey}')">Copy</button>
+    `;
+    walletItem.appendChild(privBox);
+
+    walletContainer.appendChild(walletItem);
+
+    new QRCode(document.getElementById(`qr-address-${walletNumber}`), { text: btcAddress, width: 128, height: 128 });
+    new QRCode(document.getElementById(`qr-private-${walletNumber}`), { text: wifPrivateKey, width: 128, height: 128 });
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Copied to clipboard!");
+    }).catch(err => {
+        console.error("Copy failed", err);
+    });
+}
+
+// NEW: Download all wallets as TXT
+downloadBtn.addEventListener('click', () => {
+    let txtContent = "CYBERWALLET - Bitcoin Wallets\n\n";
+    walletsData.forEach((w, i) => {
+        txtContent += `Wallet ${i+1}:\nAddress: ${w.btcAddress}\nPrivate Key (WIF): ${w.wifPrivateKey}\n\n`;
+    });
+
+    const blob = new Blob([txtContent], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bitcoin_wallets.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
